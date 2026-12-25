@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · TaskWise{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">YOUR ACADEMIC WORKSPACE</p><h1>Make time for what matters.</h1>
+  <p class="muted">A clear view of your assignments, exams and project deadlines.</p></div>
+  <a class="button" href="/tasks/new">＋ Add a task</a>
+</section>
+
+<section class="stats">
+  <article class="stat"><span>Pending</span><strong>{{ summary.pending_count }}</strong></article>
+  <article class="stat"><span>Completed</span><strong>{{ summary.completed_count }}</strong></article>
+  <article class="stat"><span>Overdue</span><strong class="danger-text">{{ summary.overdue_count }}</strong></article>
+  <article class="stat"><span>Due in 3 days</span><strong>{{ summary.upcoming_count }}</strong></article>
+</section>
+
+{% if notices %}
+<section class="notice-panel">
+  <h2>Deadline reminders</h2>
+  {% for notice in notices %}<p>• {{ notice }}</p>{% endfor %}
+</section>
+{% endif %}
+
+<div class="section-heading"><div><p class="eyebrow">TASK LIST</p><h2>Your tasks</h2></div>
+<a class="text-link" href="/workload">Plan my workload →</a></div>
+
+{% if tasks %}
+<div class="task-list">
+{% for item in tasks %}
+  {% set task = item.task %}
+  <article class="task-card {% if task.completed %}is-complete{% endif %}">
+    <div class="task-main">
+      <div class="task-title-line">
+        <h3>{{ task.title }}</h3>
+        <span class="pill {{ item.priority_label|lower }}">{{ item.priority_label }}</span>
+      </div>
+      <div class="meta">
+        <span>{{ task.category }}</span><span>Due {{ task.due_date.strftime('%d %b %Y') }}</span>
+        <span>{{ task.estimated_hours }} hrs</span><span>Importance {{ task.importance }}/5</span>
+      </div>
+    </div>
+    <div class="task-actions">
+      <form method="post" action="/tasks/{{ task.id }}/complete">
+        <button class="small-button" type="submit">{% if task.completed %}Reopen{% else %}Complete{% endif %}</button>
+      </form>
+      <a class="small-button ghost" href="/tasks/{{ task.id }}/edit">Edit</a>
+      <form method="post" action="/tasks/{{ task.id }}/delete" data-confirm="Delete this task?">
+        <button class="small-button delete" type="submit">Delete</button>
+      </form>
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><h3>No tasks yet</h3><p>Add your first assignment, exam or project deadline.</p><a class="button" href="/tasks/new">Create first task</a></div>
+{% endif %}
+{% endblock %}

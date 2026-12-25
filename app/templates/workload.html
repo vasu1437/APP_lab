@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Workload planner · TaskWise{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <div><p class="eyebrow">SMART WORKLOAD DISTRIBUTION</p><h1>Make your deadlines manageable.</h1>
+  <p class="muted">TaskWise spreads estimated work across the days available before each deadline.</p></div>
+</section>
+<form class="limit-form" method="get" action="/workload">
+  <label>Maximum study hours per day
+    <input type="number" name="daily_limit" min="0.5" max="16" step="0.5" value="{{ daily_limit }}">
+  </label>
+  <button class="button" type="submit">Recalculate plan</button>
+</form>
+{% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+<div class="stats">
+  <article class="stat"><span>Pending tasks with future deadlines</span><strong>{{ result.task_count }}</strong></article>
+  <article class="stat"><span>Total estimated work</span><strong>{{ result.total_hours }} hrs</strong></article>
+  <article class="stat"><span>Daily study limit</span><strong>{{ daily_limit }} hrs</strong></article>
+</div>
+{% if result.warnings %}
+<section class="warning-panel"><h2>Workload needs attention</h2>
+  {% for warning in result.warnings %}<p><strong>{{ warning.task }}</strong>: {{ warning.unplanned_hours }} hours could not be scheduled. {{ warning.message }}</p>{% endfor %}
+</section>
+{% endif %}
+<div class="section-heading"><div><p class="eyebrow">YOUR SUGGESTED PLAN</p><h2>Day-by-day schedule</h2></div></div>
+{% if result.days %}
+<div class="day-list">
+{% for day in result.days %}
+  <article class="day-card">
+    <div class="day-heading"><div><span class="eyebrow">STUDY DAY</span><h3>{{ day.date }}</h3></div><strong>{{ day.total }} / {{ day.capacity }} hrs</strong></div>
+    <div class="capacity-track"><span style="width: {{ (day.total / day.capacity * 100) if day.capacity else 0 }}%"></span></div>
+    {% for item in day['items'] %}
+      <div class="plan-item"><span>{{ item.title }}</span><strong>{{ item.hours }} hrs</strong></div>
+    {% endfor %}
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><h3>No upcoming work to distribute</h3><p>Add tasks with future deadlines and estimated hours to generate a plan.</p><a class="button" href="/tasks/new">Add a task</a></div>
+{% endif %}
+<p class="footnote">This is a rule-based suggestion. It does not know your class timetable or personal availability, so adjust the plan to suit your schedule.</p>
+{% endblock %}
